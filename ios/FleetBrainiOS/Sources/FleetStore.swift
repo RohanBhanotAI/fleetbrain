@@ -58,8 +58,12 @@ final class FleetStore: ObservableObject {
     }
 
     private init() {
-        let savedUrl = UserDefaults.standard.string(forKey: "fleetbrain_api_url") ?? "http://192.168.0.22:3000"
+        let rawUrl = UserDefaults.standard.string(forKey: "fleetbrain_api_url") ?? "https://fleetbrain.amplify.app"
+        let savedUrl = (rawUrl.contains("192.168.") || rawUrl.contains("localhost"))
+            ? "https://fleetbrain.amplify.app"
+            : rawUrl
         self.apiBaseURL = savedUrl
+        UserDefaults.standard.set(savedUrl, forKey: "fleetbrain_api_url")
         self.locationManager.apiBaseURL = savedUrl
 
         let defaultDepot = DepotInfo(

@@ -31,7 +31,7 @@ final class LocationManager: NSObject, ObservableObject {
         }
     }
 
-    var apiBaseURL: String = "http://localhost:3000"
+    var apiBaseURL: String = "https://fleetbrain.amplify.app"
     var vehicleId: String = "veh-1"
 
     private let manager = CLLocationManager()
