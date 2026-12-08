@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.amplify
+amplify_outputs.json
+.fleetbrain-workspace.json
+.fleetbrain-signal-dwell.json
+.impeccable

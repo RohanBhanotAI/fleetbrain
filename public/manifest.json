@@ -1,0 +1,23 @@
+{
+  "name": "FleetBrain — Real-Time Route & Visit Optimizer",
+  "short_name": "FleetBrain",
+  "description": "Real-time EV, courier, and community care route optimizer with live weather, highway cameras, and REST API.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0A7B73",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
