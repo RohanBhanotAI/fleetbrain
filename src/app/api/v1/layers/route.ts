@@ -4,19 +4,18 @@ import {
   getSignalDwellSummary,
   GODSVIEW_CAMBRIDGE_URL,
 } from "@/lib/liveLayers";
+import { requireAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Public FleetBrain Live Layers API — GET /api/v1/layers?lat=43.3616&lng=-80.3144&radiusKm=18
- * Returns fused street intelligence layers:
- * - Traffic lights (Cambridge arterial signals + OSM Overpass)
- * - Freight rail crossings (CP/CN)
- * - Active school zones
- * - Highway cameras (Ontario 511 + GodsView Cambridge directory)
- * - Live corridor probes & GPS-learned red-light dwell heatmap
+ * Requires authenticated session (cookie or Bearer token).
  */
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
   const { searchParams } = new URL(req.url);
   const lat = parseFloat(searchParams.get("lat") || "43.3616");
   const lng = parseFloat(searchParams.get("lng") || "-80.3144");

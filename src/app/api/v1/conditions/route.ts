@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CAMBRIDGE_HIGHWAY_CAMERAS } from "@/lib/realApis";
 import { haversineKm } from "@/lib/geo";
+import { requireAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Public FleetBrain Conditions API — GET /api/v1/conditions?lat=...&lng=...
- * Returns Ontario 511 Highway Cameras & optional live 511on.ca events when ONTARIO_511_API_KEY is configured.
+ * FleetBrain Conditions API — GET /api/v1/conditions?lat=...&lng=...
+ * Requires authenticated session (cookie or Bearer token).
  */
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
   const { searchParams } = new URL(req.url);
   const lat = parseFloat(searchParams.get("lat") || "43.3616");
   const lng = parseFloat(searchParams.get("lng") || "-80.3144");

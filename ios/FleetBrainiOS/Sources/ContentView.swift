@@ -7,6 +7,7 @@ enum AppTab: Hashable {
 }
 
 struct ContentView: View {
+    @ObservedObject var auth = AuthManager.shared
     @ObservedObject var store = FleetStore.shared
     @ObservedObject var location = FleetStore.shared.locationManager
 
@@ -15,49 +16,68 @@ struct ContentView: View {
     @State private var showSetHome = false
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            DriveMapTab(
-                store: store,
-                location: location,
-                showAddVisit: $showAddVisit,
-                showSetHome: $showSetHome,
-                selectedTab: $selectedTab
-            )
-            .tabItem {
-                Label("Drive", systemImage: "map.fill")
-            }
-            .tag(AppTab.drive)
+        Group {
+            if auth.isCheckingSession {
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .tint(FBTheme.brandTint)
+                    Text("Verifying session...")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
+            } else if !auth.isAuthenticated {
+                LoginView(auth: auth, store: store)
+            } else {
+                TabView(selection: $selectedTab) {
+                    DriveMapTab(
+                        store: store,
+                        location: location,
+                        showAddVisit: $showAddVisit,
+                        showSetHome: $showSetHome,
+                        selectedTab: $selectedTab
+                    )
+                    .tabItem {
+                        Label("Drive", systemImage: "map.fill")
+                    }
+                    .tag(AppTab.drive)
 
-            ScheduleTab(
-                store: store,
-                showAddVisit: $showAddVisit,
-                showSetHome: $showSetHome
-            )
-            .tabItem {
-                Label("Schedule", systemImage: "list.bullet.rectangle.portrait")
-            }
-            .badge(store.remainingNodes.count)
-            .tag(AppTab.schedule)
+                    ScheduleTab(
+                        store: store,
+                        showAddVisit: $showAddVisit,
+                        showSetHome: $showSetHome
+                    )
+                    .tabItem {
+                        Label("Schedule", systemImage: "list.bullet.rectangle.portrait")
+                    }
+                    .badge(store.remainingNodes.count)
+                    .tag(AppTab.schedule)
 
-            RoadsLogTab(
-                store: store,
-                location: location,
-                showSetHome: $showSetHome
-            )
-            .tabItem {
-                Label("Dashboard", systemImage: "gauge.with.dots.needle.67percent")
+                    RoadsLogTab(
+                        store: store,
+                        location: location,
+                        showSetHome: $showSetHome
+                    )
+                    .tabItem {
+                        Label("Dashboard", systemImage: "gauge.with.dots.needle.67percent")
+                    }
+                    .tag(AppTab.roads)
+                }
+                .tint(FBTheme.brandTint)
+                .sheet(isPresented: $showAddVisit) {
+                    AddVisitSheet(store: store)
+                }
+                .sheet(isPresented: $showSetHome) {
+                    SetHomeLocationSheet(store: store, location: location)
+                }
+                .task {
+                    await store.bootstrap()
+                }
             }
-            .tag(AppTab.roads)
-        }
-        .tint(FBTheme.brandTint)
-        .sheet(isPresented: $showAddVisit) {
-            AddVisitSheet(store: store)
-        }
-        .sheet(isPresented: $showSetHome) {
-            SetHomeLocationSheet(store: store, location: location)
         }
         .task {
-            await store.bootstrap()
+            await auth.verifySessionOnLaunch(apiBaseURL: store.apiBaseURL)
         }
     }
 }

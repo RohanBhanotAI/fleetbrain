@@ -12,4 +12,5 @@ next-env.d.ts
 amplify_outputs.json
 .fleetbrain-workspace.json
 .fleetbrain-signal-dwell.json
+.fleetbrain-local-users.json
 .impeccable

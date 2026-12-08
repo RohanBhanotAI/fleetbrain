@@ -275,6 +275,9 @@ final class FleetStore: ObservableObject {
         req.httpMethod = "PUT"
         req.timeoutInterval = 3
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token = AuthManager.shared.authToken {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         req.httpBody = try? JSONEncoder().encode(ws)
         _ = try? await URLSession.shared.data(for: req)
     }
@@ -391,6 +394,9 @@ final class FleetStore: ObservableObject {
             req.httpMethod = "POST"
             req.timeoutInterval = 3.5
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            if let token = AuthManager.shared.authToken {
+                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
 
             struct Payload: Encodable {
                 let depot: DepotInfo
@@ -452,6 +458,9 @@ final class FleetStore: ObservableObject {
         guard let url = URL(string: "\(apiBaseURL)/api/workspace") else { return }
         var req = URLRequest(url: url)
         req.timeoutInterval = 2.5
+        if let token = AuthManager.shared.authToken {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               let http = resp as? HTTPURLResponse, http.statusCode == 200,
               let env = try? JSONDecoder().decode(WorkspaceEnvelope.self, from: data) else {
@@ -492,6 +501,9 @@ final class FleetStore: ObservableObject {
         req.httpMethod = "PUT"
         req.timeoutInterval = 2.5
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token = AuthManager.shared.authToken {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         req.httpBody = try? JSONEncoder().encode(ws)
         _ = try? await URLSession.shared.data(for: req)
     }

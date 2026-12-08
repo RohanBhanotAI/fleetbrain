@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { loadWorkspace, saveWorkspace } from "@/lib/workspaceStore";
 import { haversineKm } from "@/lib/geo";
 import { evaluateGpsSignalDwell, getSignalDwellSummary } from "@/lib/liveLayers";
+import { requireAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,9 @@ const gpsStore = globalGps.__fleetbrainGpsTrail;
  * Updates the vehicle's live map position and accumulates real GPS-measured CRA mileage km.
  */
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
   try {
     const body = await req.json();
     const vehicleId: string = body.vehicleId || "veh-1";
@@ -66,8 +70,8 @@ export async function POST(req: NextRequest) {
     existing.pings = [...existing.pings.slice(-240), ping];
     gpsStore.set(vehicleId, existing);
 
-    // Update vehicle live coordinates in workspace
-    const ws = loadWorkspace();
+    // Update vehicle live coordinates in authenticated user's isolated workspace
+    const ws = loadWorkspace(auth.user.id);
     let updated = false;
     const nextVehicles = ws.vehicles.map((v) => {
       if (v.id === vehicleId || v.code === vehicleId) {
@@ -82,7 +86,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (updated) {
-      saveWorkspace({ ...ws, vehicles: nextVehicles });
+      saveWorkspace({ ...ws, vehicles: nextVehicles }, auth.user.id);
     }
 
     // Real-Time Red-Light & Rail-Crossing Dwell Detection (Self-Learning FleetBrain Loop)
@@ -109,6 +113,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
   const { searchParams } = new URL(req.url);
   const vehicleId = searchParams.get("vehicleId") || "veh-1";
   const record = gpsStore.get(vehicleId);

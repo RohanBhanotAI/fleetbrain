@@ -5,6 +5,7 @@ import {
   type RealRoadMatrix,
 } from "@/lib/solver";
 import { buildLiveLayerField, getSignalDwellSummary } from "@/lib/liveLayers";
+import { requireAuth } from "@/lib/auth";
 import type {
   ChargingStation,
   DeliveryStop,
@@ -22,6 +23,9 @@ const ONTARIO_CRA_RATE_PER_KM = 0.7;
  * Designed for direct integration by home-care agencies, logistics platforms, and native iOS/Android apps.
  */
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
   try {
     const body = await req.json();
 

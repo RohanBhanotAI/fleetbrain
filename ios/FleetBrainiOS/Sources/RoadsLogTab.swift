@@ -544,6 +544,33 @@ struct RoadsLogTab: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(FBTheme.brandTint)
                 }
+
+                if let account = AuthManager.shared.user {
+                    Divider()
+
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Signed In")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(account.email)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.primary)
+                        }
+                        Spacer()
+                        Button(role: .destructive) {
+                            Task {
+                                await AuthManager.shared.signOut(apiBaseURL: store.apiBaseURL)
+                            }
+                        } label: {
+                            Text("Sign Out")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(FBTheme.critical.opacity(0.12), in: Capsule())
+                        }
+                    }
+                }
             }
         }
         .padding(16)

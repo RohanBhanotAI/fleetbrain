@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { RealWorkspaceData } from "@/lib/workspaceStore";
 import { formatMinutesToClock } from "@/lib/geo";
+import AuthGate from "@/components/AuthGate";
 
 function DriverCoPilotInner() {
   const params = useSearchParams();
@@ -336,14 +337,16 @@ function DriverCoPilotInner() {
 
 export default function DriverPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 text-xs text-slate-500">
-          Loading...
-        </div>
-      }
-    >
-      <DriverCoPilotInner />
-    </Suspense>
+    <AuthGate>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-slate-50 text-xs text-slate-500">
+            Loading...
+          </div>
+        }
+      >
+        <DriverCoPilotInner />
+      </Suspense>
+    </AuthGate>
   );
 }
